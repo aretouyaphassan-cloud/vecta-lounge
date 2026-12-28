@@ -1,0 +1,40 @@
+/* AN Motion : styles du système d'animation. Se règle avec les variables ci-dessous. */
+:root{--m-out:cubic-bezier(.16,1,.3,1);--m-press:.12s;--m-fast:.25s;--m-med:.6s;--m-accent:#c4127f}
+
+/* Boutons : appui, onde, halo */
+[data-ripple]{position:relative;overflow:hidden;transition:scale var(--m-press) ease-out,background var(--m-fast),box-shadow var(--m-fast);-webkit-tap-highlight-color:transparent}
+[data-ripple]:active{scale:.96}
+.m-ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.28;pointer-events:none;translate:-50% -50%;animation:m-ripple .6s ease-out forwards}
+@keyframes m-ripple{from{transform:scale(0)}to{transform:scale(1);opacity:0}}
+
+/* Cartes : montée et lumière qui suit la souris */
+[data-lift]{transition:translate .45s var(--m-out),box-shadow .45s var(--m-out)}
+[data-glow]{position:relative}
+[data-glow]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity var(--m-fast);background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--m-accent) 20%,transparent),transparent)}
+[data-zoom]{overflow:hidden}[data-zoom] img{transition:scale .9s var(--m-out)}
+@media(hover:hover){[data-lift]:hover{translate:0 -8px;box-shadow:0 22px 44px -18px rgb(10 25 40/.38)}[data-glow]:hover::after{opacity:1}[data-zoom]:hover img{scale:1.05}}
+
+/* Ruban infini */
+[data-marquee]{overflow:hidden;touch-action:pan-y}
+[data-marquee]>.m-track{display:flex;width:max-content;will-change:transform}
+[data-marquee] .m-set{display:flex;flex:none;align-items:center}
+
+/* Défileur : défilement natif, glissable à la souris */
+[data-slider]{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+[data-slider]::-webkit-scrollbar{display:none}
+[data-slider]>*{flex:none;scroll-snap-align:center}
+[data-slider].m-drag{scroll-snap-type:none;cursor:grabbing;user-select:none}
+[data-slider].m-drag *{pointer-events:none}
+@media(hover:hover){[data-slider]{cursor:grab}}
+
+/* Progression, curseur, transition liquide */
+.m-progress{position:fixed;inset:0 0 auto;height:3px;background:var(--m-accent);transform-origin:0 0;transform:scaleX(0);z-index:60;pointer-events:none}
+.m-cursor{position:fixed;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border:2px solid var(--m-accent);border-radius:50%;pointer-events:none;z-index:80;opacity:0;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:650;transition:opacity .2s,width .3s var(--m-out),height .3s var(--m-out),margin .3s var(--m-out),background .2s}
+.m-cursor.on{opacity:1}.m-cursor.big{width:60px;height:60px;margin:-30px 0 0 -30px}
+.m-cursor.txt{width:84px;height:84px;margin:-42px 0 0 -42px;background:var(--m-accent)}
+.m-liquid{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none;visibility:hidden}
+
+/* Titre d'ouverture caché le temps de charger la police ; réapparaît seul après 2 s quoi qu'il arrive */
+.m-wait [data-split=intro]{opacity:0;animation:m-show 0s 2s forwards}@keyframes m-show{to{opacity:1}}
+
+@media(prefers-reduced-motion:reduce){[data-ripple],[data-lift],[data-zoom] img{transition:none}[data-lift]:hover{translate:none}[data-zoom]:hover img{scale:1}.m-wait [data-split=intro]{opacity:1;animation:none}[data-marquee]{overflow-x:auto;scrollbar-width:none}}

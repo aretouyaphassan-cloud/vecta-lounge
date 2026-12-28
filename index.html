@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr" class="m-wait">
+<head>
+<meta charset="utf-8">
+<title>Vecta Lounge</title>
+<meta name="description" content="Vecta Lounge, à manger et à boire à Yaoundé : carte, commande et réservation sur WhatsApp."><meta name="robots" content="noindex"><meta name="theme-color" content="#0b0a09"><link rel="icon" href="img/icone.png"><link rel="apple-touch-icon" href="img/icone.png"><meta property="og:url" content="https://aretouyaphassan-cloud.github.io/vecta-lounge/"><meta property="og:image" content="https://aretouyaphassan-cloud.github.io/vecta-lounge/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:title" content="Vecta Lounge"><meta property="og:description" content="Vecta Lounge, à manger et à boire à Yaoundé. Commandez sur WhatsApp.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="motion/motion.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header><div class="in"><a class="logo" href="#accueil" data-nom>Vecta Lounge</a>
+<nav aria-label="Menu principal"><a href="#carte">La carte</a><a href="#reserver">Réserver</a><a href="#infos">Horaires et adresse</a></nav>
+<button class="pan" type="button" id="ouvrepan" data-ripple>Panier <b id="nb" aria-live="polite">0</b></button></div></header>
+
+<main>
+<section class="hero hexa" id="accueil" data-mode="manger" aria-roledescription="carrousel" aria-label="Plats et boissons du moment">
+<div class="fond fm" aria-hidden="true"></div><div class="fond fb" aria-hidden="true"></div><canvas id="grains" aria-hidden="true"></canvas>
+<div class="in">
+<div class="txt"><h1 data-accroche></h1>
+<div class="bascule" role="group" aria-label="Choisir"><i aria-hidden="true"></i><button type="button" data-m="manger" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21v-8M17 13c-3 0-3-10 0-10z"/></svg>Manger</button><button type="button" data-m="boire" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16l-8 9zM12 13v7M8 21h8"/></svg>Boire</button></div>
+<div aria-live="polite"><p class="nomp" id="hn"></p><p id="hd"></p></div>
+<div class="act"><button class="btn" type="button" id="ha" data-ripple data-magnetic>Ajouter</button><a class="lien" href="#carte">Voir la carte</a></div>
+<div class="nav"><button type="button" id="hp" aria-label="Précédent" data-ripple>←</button><div class="mini" id="mini"></div><button type="button" id="hs" aria-label="Suivant" data-ripple>→</button></div></div>
+<div class="scene" id="scene" data-cursor="Suivant"><div class="plateau" id="plateau"><div class="hx h1x"></div><div class="hx h2x"></div><div class="hx h3x"></div><div class="ombre"></div><div id="objet"></div></div></div>
+</div></section>
+<section class="band" id="ruche"><div class="in"><h2 data-split="words">À table, et au comptoir</h2><p class="sous">Touchez une alvéole pour la commander.</p><div class="ruche" id="alveoles"></div></div></section>
+
+
+<div class="ruban" aria-hidden="true"><div data-marquee="60" id="ruban"></div></div>
+
+<section class="band" id="carte"><div class="in">
+<div class="tete"><h2 data-split="words">La carte</h2><p id="tablemot" hidden></p></div>
+<div class="filtres" id="filtres" role="group" aria-label="Filtrer la carte"></div>
+<div class="grille" id="grille"></div>
+<div class="listes" id="listes"></div>
+<p class="note" data-demo>Plats, prix, adresse et photos d'exemple.</p>
+</div></section>
+
+<section class="band vert" id="reserver"><div class="in deux">
+<form id="res"><h2 data-split="words">Réserver une table</h2>
+<div class="champs"><div><label for="rdate">Jour</label><input type="date" id="rdate"></div>
+<div><span class="lab" id="lp">Personnes</span><div class="pas" role="group" aria-labelledby="lp"><button type="button" id="pm" aria-label="Une personne de moins">−</button><output id="rp">2</output><button type="button" id="pp" aria-label="Une personne de plus">+</button></div></div></div>
+<fieldset><legend>Heure d'arrivée</legend><div class="chips" id="rh"></div><p id="rferme" hidden></p></fieldset>
+<div class="champs"><div><label for="rnom">Votre nom</label><input type="text" id="rnom" autocomplete="name"></div><div><label for="rnote">Une précision ?</label><input type="text" id="rnote" placeholder="Anniversaire, chaise bébé…"></div></div></form>
+<div class="ticket"><p>Votre message</p><div id="rmsg" class="msg" aria-live="polite"></div><a class="btn" id="renv" data-ripple>Demander cette table</a><small id="raide">La table est réservée quand le restaurant vous répond sur WhatsApp.</small></div>
+</div></section>
+
+<section class="band" id="infos"><div class="in trois">
+<div><h2>Horaires</h2><p class="etat" id="etat"></p><table><tbody id="hor"></tbody></table></div>
+<div><h2>Nous trouver</h2><p class="gros" id="adr"></p><a class="btn" id="iti">Ouvrir l'itinéraire</a><p id="telp" hidden>WhatsApp : <span id="tel"></span></p></div>
+<div><h2>Livraison</h2><table><tbody id="liv"></tbody></table><p>Autre quartier ? Demandez le prix dans votre message.</p></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="in"><h2 data-nom>Vecta Lounge</h2><p data-demo>Site de présentation : plats, boissons, prix, horaires, quartiers et photos sont des exemples, à confirmer par Vecta Lounge.</p><a class="btn" href="#carte" data-ripple data-magnetic>Commander</a></div></footer>
+
+<nav class="tab" data-tabbar aria-label="Navigation rapide"><svg aria-hidden="true"><path/></svg><i class="bulle"></i>
+<a href="#accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Accueil</span></a>
+<a href="#carte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/></svg><span>Carte</span></a>
+<a href="#reserver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Réserver</span></a>
+<a href="#infos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/></svg><span>Infos</span></a></nav>
+
+<dialog id="fiche" aria-labelledby="ft" data-lenis-prevent></dialog>
+<dialog id="panier" aria-labelledby="pt" data-lenis-prevent><button class="x" type="button" data-ferme aria-label="Fermer">×</button><h2 id="pt">Votre commande</h2>
+<div id="lignes"></div>
+<div id="suite"><fieldset><legend>Comment ?</legend><div class="chips" id="modes"></div></fieldset>
+<div class="champs"><div><label for="cnom">Votre nom</label><input type="text" id="cnom" autocomplete="name"></div><div id="ctw"><label for="ct">Numéro de table</label><input type="text" id="ct" inputmode="numeric"></div><div id="czw"><label for="cz">Quartier de livraison</label><select id="cz"></select></div><div id="caw"><label for="ca">Repère pour le livreur</label><input type="text" id="ca" placeholder="Carrefour, couleur du portail…"></div></div>
+<div class="tot"><div id="det"></div><strong id="total"></strong></div>
+<p class="alerte" id="pferme" hidden></p>
+<a class="btn" id="cenv" data-ripple>Envoyer sur WhatsApp</a><small id="caide">Rien n'est commandé avant votre envoi dans WhatsApp.</small></div></dialog>
+
+<script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/SplitText.min.js"></script><script src="vendor/lenis.min.js"></script>
+<script src="contenu.js"></script><script src="motion/motion.js"></script><script src="site.js"></script>
+</body>
+</html>
