@@ -97,30 +97,45 @@ const complet = (mot = 'LOUNGE') => { const d = mot.length * 8.7 + 11; return `<
 q('.logo,footer h2').forEach(e => { e.setAttribute('aria-label', R.nom); if (e.tagName === 'H2') e.setAttribute('role', 'heading'); e.innerHTML = e.tagName === 'H2' ? complet() : marque; });
 { const l = document.createElement('link'); l.rel = 'icon'; l.href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-104 -104 208 208"><polygon points="${LX(100)}"/><polygon fill="#fec009" points="${LX(69.200, 15)}"/><polygon points="${LX(39.500)}"/><path fill="#fec009" d="M-21.900-9.800H-9L0 2.700 8.800-9.800H21.700L3.100 18.400H-2.900Z"/></svg>`); document.head.append(l); }
 
-/* ---------- Accueil : l'hexagone du logo présente les plats, puis les verres se remplissent ---------- */
-const JEU = { manger: R.plats.filter(p => p.une && !p.verre), boire: R.plats.filter(p => p.une && p.verre) }, H = $('accueil');
-let mode = 'manger', k = 0, tourne = 0, auto = true, enCours = null;
-q('.hx').forEach((h, i) => h.innerHTML = Array.from({ length: 7 }, (_, j) => `<i style="transform:translateZ(${j * 4 - 28}px)"></i>`).join('') + '<b></b>');
-const item = () => JEU[mode][k];
-const pose = p => { const e = document.createElement('div'); e.className = p.verre ? 'gobelet' : 'assiette'; e.innerHTML = p.verre ? `<img src="img/${p.vide}.webp" alt="" draggable="false"><img class="plein" src="${p.i}" alt="" draggable="false">` : `<img src="${p.i}" alt="" width="720" height="720" draggable="false">`; $('objet').append(e); return e; };
+/* ---------- Accueil : la table hexagonale tourne, le plat choisi vient devant, les suivants attendent derrière ---------- */
+const NB = 6, JEU = { manger: R.plats.filter(p => p.i && !p.verre).slice(0, NB), boire: R.plats.filter(p => p.i && p.verre).slice(0, NB) }, H = $('accueil');
+let mode = 'manger', k = 0, auto = true, ass = [];
+const item = () => JEU[mode][k], tour = { p: 0 }, large = () => innerWidth > 760;
 const niveau = (img, n, ph) => { const a = 1.6 * Math.sin(Math.min(1, n) * Math.PI), P = []; for (let x = 0; x <= 100; x += 5) P.push(`${x}% ${(100 - n * 100 + a * Math.sin(x * .11 + ph)).toFixed(2)}%`); img.style.clipPath = n >= 1 ? 'none' : `polygon(${P.join(',')},100% 100%,0 100%)`; const v = img.previousElementSibling; v.style.visibility = n >= 1 ? 'hidden' : ''; v.style.clipPath = `polygon(${P.join(',')},100% 0,0 0)`; };
+const pose = () => {
+  const s = $('scene'), N = ass.length, nuit = mode === 'boire', D = ass[0].offsetHeight, W = s.offsetWidth, rx = Math.min(W * (large() ? .37 : .44), 600), ry = D * (large() ? .27 : .3);
+  ass.forEach((e, i) => { const a = (i - tour.p) / N * Math.PI * 2, d = Math.cos(a), g = (d + 1) / 2, z = .34 + .66 * g ** 1.7;
+    e.style.transform = `translate3d(${Math.sin(a) * rx}px,${(d - 1) * ry}px,0) scale(${z})${nuit ? '' : ` rotate(${Math.sin(a) * -50}deg)`}`; e.style.filter = g > .98 ? 'none' : `brightness(${((nuit ? .4 : .62) + (nuit ? .6 : .38) * g).toFixed(3)})`; e.style.zIndex = Math.round(g * 100); });
+  /* la table : un hexagone vu de biais, avec son épaisseur, qui tourne avec les plats */
+  const t = $('tab'), cx = W / 2, cy = $('ronde').offsetTop - ry + D * .33, X = rx * 1.2, Y = (ry + D * .17) * 1.2, ep = D * .075, hx = (k, dy = 0) => Array.from({ length: 6 }, (_, i) => { const a = (i - tour.p) * Math.PI / 3; return [cx + Math.sin(a) * X * k, cy + Math.cos(a) * Y * k + dy]; }), tr = P => 'M' + P.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z';
+  const h = hx(1), b = hx(1, ep), q4 = h.map((p, i) => { const j = (i + 1) % 6; return tr([p, h[j], b[j], b[i]]); }).join('');
+  t.querySelector('.tc').setAttribute('d', q4 + tr(b)); t.querySelector('.td').setAttribute('d', tr(h)); t.querySelector('.ti').setAttribute('d', tr(hx(.93)) + tr(hx(.46)));
+  const o = t.querySelector('.to'); o.setAttribute('cx', cx); o.setAttribute('cy', cy + ep * 3); o.setAttribute('rx', X * 1.02); o.setAttribute('ry', Y * 1.02);
+};
+/* le nom tient toujours dans l'écran */
+const ajuste = () => { const g = $('geant'); g.style.fontSize = ''; const l = q('b', g).map(b => b.getBoundingClientRect()); if (!l.length) return; const w = Math.max(...l.map(b => b.right)) - Math.min(...l.map(b => b.left)), m = innerWidth * .9; if (w > m) g.style.fontSize = parseFloat(getComputedStyle(g).fontSize) * m / w + 'px'; };
 const dire = () => {
   const p = item(); document.documentElement.style.setProperty('--fond', mode === 'manger' ? '#f6b21c' : '#0d0b09'); H.style.setProperty('--lueur', p.f);
   $('hn').textContent = p.n; $('hd').textContent = p.d; $('ha').textContent = `Ajouter, ${prix(p.p)}`;
   $('mini').innerHTML = JEU[mode].map((x, i) => `<button type="button" data-i="${i}" aria-label="${x.n}" aria-current="${i === k}"><i></i></button>`).join('');
+  $('geant').innerHTML = p.n.split(' ').map(m => `<b>${[...m].map(c => `<span>${c}</span>`).join('')}</b>`).join(' '); ajuste();
 };
-const va = (n, sens = 1, sec) => {
-  const L = JEU[mode]; k = (n % L.length + L.length) % L.length; dire(); const p = item(), vieux = [...$('objet').children], e = pose(p); if (p.verre) niveau(e.querySelector('.plein'), 1, 0);
-  if (sec || !Motion.anime) { vieux.forEach(v => v.remove()); return; }
-  tourne += 60 * sens; gsap.to('.h2x', { rotation: 15 + tourne, duration: 1.3, ease: 'back.out(1.5)', overwrite: true }); gsap.to('.h1x', { rotation: tourne / 2 - tourne / 2 % 60, duration: 1.3, ease: 'back.out(1.2)', overwrite: true });
-  vieux.forEach(v => { gsap.killTweensOf(v); v.classList.contains('assiette') ? gsap.to(v, { xPercent: 150 * sens, rotation: 260 * sens, opacity: 0, duration: .7, ease: 'power3.in', onComplete: () => v.remove() }) : gsap.to(v, { yPercent: 30, scale: .8, opacity: 0, duration: .35, ease: 'power2.in', onComplete: () => v.remove() }); });
-  if (p.verre) {
-    const im = e.querySelector('.plein'), o = { n: .06 }; niveau(im, .06, 0); enCours?.kill();
-    gsap.fromTo(e, { yPercent: 38, opacity: 0, scale: .84 }, { yPercent: 0, opacity: 1, scale: 1, duration: .8, delay: .2, ease: 'back.out(1.4)' });
-    enCours = gsap.to(o, { n: 1, duration: 1.9, delay: .55, ease: 'power2.inOut', onUpdate: () => niveau(im, o.n, o.n * 16) });
-  } else gsap.fromTo(e, { xPercent: -140 * sens, rotation: -280 * sens, opacity: 0 }, { xPercent: 0, rotation: 0, opacity: 1, duration: 1.15, delay: .12, ease: 'expo.out' });
-  gsap.fromTo('#hn', { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'expo.out', overwrite: true }); gsap.fromTo('#hd', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .7, delay: .1, ease: 'power3.out', overwrite: true });
+const va = (n, sec) => {
+  const N = JEU[mode].length; k = (n % N + N) % N; dire(); let but = k; while (but - tour.p > N / 2) but -= N; while (tour.p - but > N / 2) but += N;
+  if (sec === true || !Motion.anime) { tour.p = k; pose(); return; }
+  gsap.to(tour, { p: but, duration: 1.25, ease: 'expo.out', overwrite: true, onUpdate: pose, onComplete: () => { tour.p = k; pose(); } });
+  gsap.fromTo('#geant span', { yPercent: 115, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .9, stagger: .022, ease: 'expo.out' }); gsap.fromTo('#hd', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .7, delay: .12, ease: 'power3.out', overwrite: true });
 };
+const monte = sec => {
+  const bouge = Motion.anime && !sec, r = $('ronde');
+  if (bouge && r.children.length) { const v = r.cloneNode(true); v.id = ''; v.className = 'vieux'; $('scene').append(v); gsap.to(v, { y: 90, opacity: 0, duration: .4, ease: 'power2.in', onComplete: () => v.remove() }); }
+  r.innerHTML = JEU[mode].map((p, i) => `<div class="ass${p.verre ? ' verre' : ''}" data-i="${i}"><i class="om"></i>${p.verre ? `<img src="img/${p.vide}.webp" alt="" draggable="false"><img class="plein" src="${p.i}" alt="" draggable="false">` : `<img src="${p.i}" alt="" width="720" height="720" draggable="false">`}</div>`).join('');
+  ass = q('.ass', r); k = 0; tour.p = 0; pose();
+  if (!bouge) { va(0, true); return; }
+  tour.p = -1.9; va(0); gsap.fromTo(r, { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: .9, delay: .1, ease: 'expo.out' });
+  if (mode === 'boire') ass.forEach((e, i) => { const im = e.querySelector('.plein'), o = { n: .05 }; niveau(im, .05, 0); gsap.to(o, { n: 1, duration: 1.7, delay: .55 + Math.min(i, NB - i) * .14, ease: 'power2.inOut', onUpdate: () => niveau(im, o.n, o.n * 16) }); });
+};
+
 /* changement manger / boire : un hexagone grandit depuis la scène et recouvre tout */
 const hexa = (el, r, a) => { const s = $('scene').getBoundingClientRect(), b = H.getBoundingClientRect(), x = s.x - b.x + s.width / 2, y = s.y - b.y + s.height / 2; el.style.clipPath = `polygon(${Array.from({ length: 6 }, (_, i) => { const t = (i * 60 + a) * Math.PI / 180; return `${(x + r * Math.cos(t)).toFixed(1)}px ${(y + r * Math.sin(t)).toFixed(1)}px`; }).join(',')})`; };
 const passe = (m, sec) => {
@@ -129,15 +144,19 @@ const passe = (m, sec) => {
   H.dataset.mode = document.documentElement.dataset.mode = m;
   if (Motion.anime && !sec) { const o = { r: 0 }, max = Math.hypot(H.offsetWidth, H.offsetHeight) * 1.2; gsap.killTweensOf(dessus); hexa(dessus, 0, 0); gsap.to(o, { r: max, duration: 1.15, ease: 'power3.inOut', onUpdate: () => hexa(dessus, o.r, o.r / max * 45), onComplete: () => { if (mode === m) dessus.style.clipPath = 'none'; } }); }
   else dessus.style.clipPath = 'none';
-  va(0, m === 'boire' ? 1 : -1, sec);
+  monte(sec);
 };
 const stop = () => auto = false;
 q('.bascule button').forEach(b => b.addEventListener('click', () => { stop(); passe(b.dataset.m); }));
 $('hs').addEventListener('click', () => { stop(); va(k + 1); }); $('hp').addEventListener('click', () => { stop(); va(k - 1, -1); });
-$('mini').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { stop(); va(+b.dataset.i, +b.dataset.i < k ? -1 : 1); } });
+$('mini').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { stop(); va(+b.dataset.i); } });
 $('ha').addEventListener('click', () => { stop(); choisir(item().id); });
-let x0 = null; $('scene').addEventListener('pointerdown', e => { x0 = e.clientX; });
-addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; stop(); Math.abs(d) < 8 ? va(k + 1) : va(k + (d < 0 ? 1 : -1), d < 0 ? 1 : -1); }); addEventListener('pointercancel', () => x0 = null);
+let x0 = null, p0 = 0, tire = 0;
+$('scene').addEventListener('pointerdown', e => { x0 = e.clientX; p0 = tour.p; tire = 0; stop(); if (window.gsap) gsap.killTweensOf(tour); });
+addEventListener('pointermove', e => { if (x0 === null) return; tire = e.clientX - x0; if (Math.abs(tire) > 4) { tour.p = p0 - tire / (innerWidth * (large() ? .3 : .42)); pose(); } }, { passive: true });
+const lache = () => { if (x0 === null) return; x0 = null; Math.abs(tire) > 4 ? va(Math.round(tour.p - Math.sign(tire) * .22)) : va(k); };
+addEventListener('pointerup', e => { const a = x0 !== null && Math.abs(tire) < 5 && e.target.closest?.('.ass'); lache(); if (a) +a.dataset.i === k ? choisir(item().id) : va(+a.dataset.i); }); addEventListener('pointercancel', lache);
+monte(true); new ResizeObserver(() => { pose(); ajuste(); }).observe($('scene')); document.fonts?.ready.then(ajuste);
 
 /* ---------- Alvéoles ---------- */
 const AL = R.plats.filter(p => p.i);
@@ -168,14 +187,13 @@ const ouverture = () => {
   return 2.55;
 };
 const entree = () => {
-  const d = ouverture(); grains();
-  gsap.from('.hx', { scale: 0, rotation: '-=180', duration: 1.4, stagger: .1, delay: d, ease: 'back.out(1.3)' }); gsap.from('#objet>*', { scale: 0, rotation: -400, duration: 1.5, delay: d + .25, ease: 'expo.out' });
+  const d = ouverture(); document.body.classList.add('ouvert'); grains();
+  gsap.from(tour, { p: -2.6, duration: 2.1, delay: d - .1, ease: 'expo.out', onUpdate: pose }); gsap.from('#scene', { opacity: 0, duration: .5, delay: d - .1 }); gsap.fromTo('#geant span', { yPercent: 115, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, stagger: .035, delay: d + .2, ease: 'expo.out' });
   gsap.from('.hexa .txt>*', { y: 40, opacity: 0, duration: .9, stagger: .08, delay: d + .15, ease: 'expo.out', clearProps: 'all' });
-  gsap.to('#plateau', { rotationY: 9, rotationX: -4, duration: 4.5, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-  const mx = gsap.quickTo('#scene', 'x', { duration: .9, ease: 'power3' }), my = gsap.quickTo('#scene', 'y', { duration: .9, ease: 'power3' }); if (Motion.souris !== false) H.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mx((e.clientX / innerWidth - .5) * -34); my((e.clientY / innerHeight - .5) * -24); });
-  gsap.to('#plateau', { y: 90, scale: .88, ease: 'none', scrollTrigger: { trigger: H, start: 'top top', end: 'bottom top', scrub: .5 } });
+  const mx = gsap.quickTo('#scene', 'x', { duration: .9, ease: 'power3' }), my = gsap.quickTo('#scene', 'y', { duration: .9, ease: 'power3' }); if (Motion.souris !== false) H.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mx((e.clientX / innerWidth - .5) * -22); my((e.clientY / innerHeight - .5) * -12); });
+  gsap.to('#ronde,#tab', { y: 70, ease: 'none', scrollTrigger: { trigger: H, start: 'top top', end: 'bottom top', scrub: .5 } });
   let vu = true; new IntersectionObserver(([i]) => vu = i.isIntersecting, { threshold: .4 }).observe(H);
-  const suite = () => { if (!auto) return; if (vu && !document.hidden && !document.querySelector('dialog[open]')) k === 2 ? passe(mode === 'manger' ? 'boire' : 'manger') : va(k + 1); gsap.delayedCall(4.6, suite); }; gsap.delayedCall(d + 4.6, suite);
+  const suite = () => { if (!auto) return; if (vu && !document.hidden && !document.querySelector('dialog[open]')) k === 3 ? passe(mode === 'manger' ? 'boire' : 'manger') : va(k + 1); gsap.delayedCall(4.6, suite); }; gsap.delayedCall(d + 4.6, suite);
   q('.alv:not([hidden])').forEach((e, i) => { const a = i * 2.4; gsap.from(e.firstElementChild, { x: Math.cos(a) * (innerWidth > 760 ? 420 : 150), y: 180 + Math.sin(a) * 160, rotation: Math.cos(a) * 120, scale: .3, opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: '#alveoles', start: 'top 96%', end: innerWidth > 760 ? 'top 34%' : 'top 25%', scrub: .7 } }); });
 };
 
@@ -280,6 +298,8 @@ const entree = () => {
   charge('manger', true);
   new IntersectionObserver(([i], o) => { if (i.isIntersecting) { o.disconnect(); scene3d().catch(e => { console.warn('3D indisponible', e); S3 = null; Z.classList.add('sans3d'); }); } }, { rootMargin: '500px' }).observe(Z);
 }
+
+if (!Motion.anime) document.body.classList.add('ouvert');
 
 
 /* ---------- Réservation ---------- */
